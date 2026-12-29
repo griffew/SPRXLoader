@@ -1,1 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPRX Loader Installer — Download & Documentation</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        base: '#050505',
+                        panel: '#111111',
+                        hover: '#1a1a1a',
+                        accent: '#d30000',
+                        accentHover: '#ff1a1a',
+                        borderDark: '#222222',
+                        muted: '#7a7a7a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-base: #050505;
+            --bg-panel: #111111;
+            --bg-hover: #1a1a1a;
+            --accent: #d30000;
+            --accent-glow: rgba(211, 0, 0, 0.4);
+            --accent-hover: #ff1a1a;
+            --text-main: #f5f5f5;
+            --text-muted: #7a7a7a;
+            --border: #222222;
+            --radius: 6px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* REBUG Ambient Background Glow */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 25%, rgba(211, 0, 0, 0.08) 0%, transparent 72%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); border-left: 1px solid var(--border); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* Navigation Tabs */
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 11px 20px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            transition: var(--transition);
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .tab-btn:hover { color: var(--text-main); background-color: var(--bg-hover); }
+        .tab-btn.active {
+            color: #fff;
+            background-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* Section Transitions */
+        .doc-section { display: none; animation: fadeIn 0.25s ease-out forwards; }
+        .doc-section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--accent);
+            color: #fff;
+            border: 1px solid #ff1a1a;
+            box-shadow: 0 0 18px rgba(211, 0, 0, 0.35);
+            transition: var(--transition);
+        }
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            box-shadow: 0 0 26px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #141414;
+            color: var(--text-main);
+            border: 1px solid #2e2e2e;
+            transition: var(--transition);
+        }
+        .btn-secondary:hover {
+            background-color: #1f1f1f;
+            border-color: #444;
+            transform: translateY(-1px);
+        }
+
+        /* Accordion */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.28s ease;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 420px;
+        }
+        .faq-item.open .faq-chevron {
+            transform: rotate(180deg);
+            color: var(--accent);
+        }
+
+        /* Modal Backdrop */
+        #downloadModal {
+            backdrop-filter: blur(6px);
+        }
+
+        /* Toast Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 280px;
+            max-width: 92vw;
+            background-color: #0a0a0a;
+            color: #fff;
+            text-align: left;
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 32px;
+            transform: translateX(-50%) translateY(18px);
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.4px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85);
+            opacity: 0;
+            transition: all 0.28s ease-out;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #toast.success { border-left: 4px solid #10b981; }
+        #toast.error { border-left: 4px solid var(--accent); }
+        #toast.info { border-left: 4px solid #f5f5f5; }
+    </style>
+</head>
+<body class="min-h-screen px-4 py-6 sm:px-6 sm:py-10">
+    <div class="max-w-6xl mx-auto">
+
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded border border-borderDark bg-panel text-xs font-mono uppercase tracking-widest text-muted mb-4">
+                <span class="w-2 h-2 rounded-full bg-accent inline-block shadow-[0_0_8px_#d30000]"></span>
+                Homebrew Distribution Portal
+            </div>
+            <h1 class="font-mono text-3xl sm:text-5xl font-extrabold uppercase tracking-wider text-white drop-shadow-[0_0_24px_rgba(211,0,0,0.45)]">
+                SPRX <span class="text-accent">LOADER</span> INSTALLER
+            </h1>
+            <p class="mt-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-muted">
+                <i class="fa-solid fa-compact-disc text-accent mr-2"></i>
+                Automated PKG Deployment &amp; Module Loader Utility
+            </p>
+        </header>
+
+        <!-- Disclaimer / Notice Banner -->
+        <div class="mb-8 rounded-[6px] bg-panel border border-borderDark border-l-4 border-l-accent p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-start gap-3.5">
+                <i class="fa-solid fa-shield-halved text-accent text-lg mt-0.5 shrink-0"></i>
+                <div class="text-xs sm:text-sm text-zinc-300">
+                    <span class="font-mono font-bold uppercase tracking-wider text-white mr-1.5">Homebrew &amp; Integrity Notice:</span>
+                    Intended strictly for authorized console research, offline development, and personal homebrew testing. Always verify the <span class="font-mono text-white">SHA-256</span> checksum before transferring files to USB or console storage.
+                </div>
+            </div>
+            <button type="button" onclick="copyChecksum()" class="btn-secondary px-3.5 py-2 rounded-[6px] font-mono text-xs font-bold uppercase tracking-wider shrink-0">
+                <i class="fa-regular fa-copy mr-1.5"></i> Verify SHA-256
+            </button>
+        </div>
+
+        <!-- Hero Section -->
+        <section class="rounded-[6px] bg-panel border border-borderDark p-6 sm:p-10 mb-8 shadow-[0_12px_40px_rgba(0,0,0,0.55)] relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+                <div class="max-w-2xl">
+                    <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                        <span class="px-2.5 py-1 rounded bg-[#2a0505] border border-[#660000] text-[#ff9999] font-mono text-xs font-bold uppercase tracking-wider">
+                            v2.4.1 Stable
+                        </span>
+                        <span class="px-2.5 py-1 rounded bg-[#161616] border border-borderDark text-zinc-300 font-mono text-xs uppercase tracking-wider">
+                            CEX / DEX / HEN
+                        </span>
+                        <span class="px-2.5 py-1 rounded bg-[#161616] border border-borderDark text-emerald-400 font-mono text-xs uppercase tracking-wider">
+                            Checksum Verified
+                        </span>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
+                        One-Click SPRX Loader Setup &amp; Boot Path Manager
+                    </h2>
+                    <p class="text-sm sm:text-base text-zinc-400 leading-relaxed mb-6">
+                        Installs the resident SPRX loader package, validates plugin configuration headers, and provides a clean recovery fallback without manually patching system files.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <button type="button" onclick="openDownloadModal()" class="btn-primary px-6 py-3.5 rounded-[6px] font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2.5">
+                            <i class="fa-solid fa-download"></i>
+                            Download Installer (.PKG / ZIP)
+                        </button>
+                        <button type="button" onclick="copyChecksum()" class="btn-secondary px-5 py-3.5 rounded-[6px] font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-fingerprint text-accent"></i>
+                            Copy SHA-256
+                        </button>
+                    </div>
+
+                    <!-- SHA-256 Readout -->
+                    <div class="mt-4 p-3 rounded-[6px] bg-[#0a0a0a] border border-borderDark flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted">SHA-256</span>
+                        <code id="sha256Value" class="text-[11px] sm:text-xs font-mono text-zinc-300 break-all select-all">
+                            9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+                        </code>
+                    </div>
+                </div>
+
+                <!-- Metadata Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-3 lg:w-72 shrink-0">
+                    <div class="rounded-[6px] bg-[#0a0a0a] border border-borderDark p-4">
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-muted mb-1">Package Size</div>
+                        <div class="text-lg font-mono font-extrabold text-white">14.8 MB</div>
+                    </div>
+                    <div class="rounded-[6px] bg-[#0a0a0a] border border-borderDark p-4">
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-muted mb-1">Platform Support</div>
+                        <div class="text-sm font-mono font-bold text-white">PS3 CFW 4.8x–4.91 &amp; HEN</div>
+                    </div>
+                    <div class="rounded-[6px] bg-[#0a0a0a] border border-borderDark p-4 col-span-2 sm:col-span-1 lg:col-span-1">
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-muted mb-1">Release Date</div>
+                        <div class="text-lg font-mono font-extrabold text-white">2026-12-18</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clean Navigation Tabs -->
+        <nav aria-label="Documentation sections" class="flex justify-start sm:justify-center mb-8">
+            <div class="inline-flex bg-[#0a0a0a] p-1.5 rounded-[8px] border border-borderDark gap-1.5 overflow-x-auto max-w-full shadow-2xl">
+                <button type="button" class="tab-btn active" data-tab="overview" onclick="switchSection('overview', this)">
+                    <i class="fa-solid fa-layer-group"></i> Overview &amp; Info
+                </button>
+                <button type="button" class="tab-btn" data-tab="guide" onclick="switchSection('guide', this)">
+                    <i class="fa-solid fa-terminal"></i> Installation Guide
+                </button>
+                <button type="button" class="tab-btn" data-tab="compat" onclick="switchSection('compat', this)">
+                    <i class="fa-solid fa-table-list"></i> Compatibility &amp; Changelog
+                </button>
+                <button type="button" class="tab-btn" data-tab="faq" onclick="switchSection('faq', this)">
+                    <i class="fa-solid fa-circle-question"></i> FAQ
+                </button>
+            </div>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW & INFO -->
+        <section id="section-overview" class="doc-section active space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="rounded-[6px] bg-panel border border-borderDark p-6 hover:border-accent transition">
+                    <div class="w-10 h-10 rounded-[6px] bg-[#240606] border border-[#5c0b0b] flex items-center justify-center text-accent mb-4">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-white mb-2">Resident Hook Engine</h3>
+                    <p class="text-sm text-zinc-400">
+                        Registers lightweight module stubs on demand and unloads cleanly on title exit to preserve memory headroom.
+                    </p>
+                </div>
+                <div class="rounded-[6px] bg-panel border border-borderDark p-6 hover:border-accent transition">
+                    <div class="w-10 h-10 rounded-[6px] bg-[#240606] border border-[#5c0b0b] flex items-center justify-center text-accent mb-4">
+                        <i class="fa-solid fa-folder-tree"></i>
+                    </div>
+                    <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-white mb-2">Profile Switching</h3>
+                    <p class="text-sm text-zinc-400">
+                        Swap between development, debug logging, and stock boot profiles without editing raw configuration files by hand.
+                    </p>
+                </div>
+                <div class="rounded-[6px] bg-panel border border-borderDark p-6 hover:border-accent transition">
+                    <div class="w-10 h-10 rounded-[6px] bg-[#240606] border border-[#5c0b0b] flex items-center justify-center text-accent mb-4">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </div>
+                    <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-white mb-2">Safe Recovery Guard</h3>
+                    <p class="text-sm text-zinc-400">
+                        Detects malformed SPRX headers before injection and falls back to a safe boot state to prevent black screens.
+                    </p>
+                </div>
+            </div>
+
+            <div class="rounded-[6px] bg-panel border border-borderDark p-6 sm:p-8">
+                <h3 class="font-mono text-base font-bold uppercase tracking-wider text-white border-b border-borderDark pb-3 mb-4">
+                    <i class="fa-solid fa-diagram-project text-accent mr-2"></i> Architecture Summary
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-zinc-300">
+                    <div>
+                        <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-white mb-2">What It Does</h4>
+                        <p class="text-zinc-400">
+                            The SPRX Loader Installer packages the installer <code class="text-zinc-200 font-mono">.pkg</code>, a reference <code class="text-zinc-200 font-mono">boot_plugins.txt</code> template, and a verification manifest into a single archive. Once installed from XMB, it places loader binaries in their expected directories and writes a diagnostic log.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-white mb-2">Archive Contents</h4>
+                        <ul class="space-y-2 font-mono text-xs text-zinc-300">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-file-zipper text-accent"></i> SPRX_Loader_Installer_v2.4.1.pkg</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-file-code text-accent"></i> config/boot_plugins_template.txt</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-file-shield text-accent"></i> SHA256SUMS.txt &amp; README.md</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: INSTALLATION GUIDE -->
+        <section id="section-guide" class="doc-section space-y-6">
+            <div class="rounded-[6px] bg-panel border border-borderDark p-6 sm:p-8">
+                <h3 class="font-mono text-base font-bold uppercase tracking-wider text-white border-b border-borderDark pb-3 mb-6">
+                    <i class="fa-solid fa-list-ol text-accent mr-2"></i> Step-by-Step CFW / HEN Setup
+                </h3>
+
+                <ol class="space-y-5">
+                    <li class="flex gap-4">
+                        <span class="w-8 h-8 rounded-[6px] bg-accent text-white font-mono font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <h4 class="font-mono text-sm font-bold uppercase text-white">Extract &amp; Verify Checksum</h4>
+                            <p class="text-sm text-zinc-400 mt-1">
+                                Download the archive, confirm its SHA-256 matches the hero readout, and extract the <code class="font-mono text-zinc-200">.pkg</code> file.
+                            </p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="w-8 h-8 rounded-[6px] bg-accent text-white font-mono font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+                        <div>
+                            <h4 class="font-mono text-sm font-bold uppercase text-white">Transfer via USB (FAT32 / MBR) or FTP</h4>
+                            <p class="text-sm text-zinc-400 mt-1 mb-2">
+                                Place the package at the root of your FAT32 USB drive or upload to <code class="font-mono text-zinc-200">/dev_hdd0/packages/</code> over FTP:
+                            </p>
+                            <div class="rounded-[6px] bg-[#0a0a0a] border border-borderDark p-3.5 font-mono text-xs text-zinc-200 flex items-center justify-between gap-3 overflow-x-auto">
+                                <code>USB:/SPRX_Loader_Installer_v2.4.1.pkg  →  XMB: Package Manager → Install Package Files</code>
+                                <button type="button" onclick="copySnippet('USB:/SPRX_Loader_Installer_v2.4.1.pkg', 'USB path copied')" class="text-muted hover:text-white shrink-0" title="Copy path">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="w-8 h-8 rounded-[6px] bg-accent text-white font-mono font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+                        <div>
+                            <h4 class="font-mono text-sm font-bold uppercase text-white">Run Installer &amp; Configure Paths</h4>
+                            <p class="text-sm text-zinc-400 mt-1 mb-2">
+                                Launch the installer once from XMB to deploy module paths. For manual overrides, verify your plugin entries:
+                            </p>
+                            <div class="rounded-[6px] bg-[#0a0a0a] border border-borderDark p-3.5 font-mono text-xs text-zinc-200 flex items-center justify-between gap-3 overflow-x-auto">
+                                <code>/dev_hdd0/tmp/sprx_loader.sprx  |  /dev_hdd0/game/SPRXLDR01/USRDIR/config.ini</code>
+                                <button type="button" onclick="copySnippet('/dev_hdd0/tmp/sprx_loader.sprx', 'Module path copied')" class="text-muted hover:text-white shrink-0" title="Copy path">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="w-8 h-8 rounded-[6px] bg-accent text-white font-mono font-extrabold text-sm flex items-center justify-center shrink-0">4</span>
+                        <div>
+                            <h4 class="font-mono text-sm font-bold uppercase text-white">Verification</h4>
+                            <p class="text-sm text-zinc-400 mt-1">
+                                Reboot the console (enable HEN first if applicable), open the loader utility, and confirm <span class="font-mono text-emerald-400">STATUS: READY</span> and <span class="font-mono text-white">v2.4.1</span> in the on-screen header.
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- TAB 3: COMPATIBILITY & CHANGELOG -->
+        <section id="section-compat" class="doc-section space-y-6">
+            <div class="rounded-[6px] bg-panel border border-borderDark overflow-hidden">
+                <div class="px-6 py-4 border-b border-borderDark flex items-center justify-between">
+                    <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-white">
+                        <i class="fa-solid fa-server text-accent mr-2"></i> Firmware &amp; Environment Matrix
+                    </h3>
+                    <span class="text-xs font-mono text-muted">v2.4.1</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[600px]">
+                        <thead>
+                            <tr class="bg-[#0a0a0a] border-b-2 border-accent font-mono text-[11px] uppercase tracking-wider text-muted">
+                                <th class="py-3.5 px-5">Environment</th>
+                                <th class="py-3.5 px-5">Supported Versions</th>
+                                <th class="py-3.5 px-5">Status</th>
+                                <th class="py-3.5 px-5">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderDark text-sm">
+                            <tr class="hover:bg-hover">
+                                <td class="py-3.5 px-5 font-mono font-bold text-white">Evilnat / Rebug CFW</td>
+                                <td class="py-3.5 px-5 font-mono text-zinc-300">4.84 – 4.91 CEX/DEX</td>
+                                <td class="py-3.5 px-5"><span class="px-2 py-0.5 rounded bg-[#062f1c] border border-[#064e3b] text-[#6ee7b7] font-mono text-[10px] font-bold uppercase">Supported</span></td>
+                                <td class="py-3.5 px-5 text-zinc-400">Full Cobra/Payload integration</td>
+                            </tr>
+                            <tr class="hover:bg-hover">
+                                <td class="py-3.5 px-5 font-mono font-bold text-white">PS3HEN</td>
+                                <td class="py-3.5 px-5 font-mono text-zinc-300">3.2.x – 3.3.x</td>
+                                <td class="py-3.5 px-5"><span class="px-2 py-0.5 rounded bg-[#062f1c] border border-[#064e3b] text-[#6ee7b7] font-mono text-[10px] font-bold uppercase">Supported</span></td>
+                                <td class="py-3.5 px-5 text-zinc-400">Enable HEN before launching installer</td>
+                            </tr>
+                            <tr class="hover:bg-hover">
+                                <td class="py-3.5 px-5 font-mono font-bold text-white">DEX / DECR Devkits</td>
+                                <td class="py-3.5 px-5 font-mono text-zinc-300">4.82 – 4.90</td>
+                                <td class="py-3.5 px-5"><span class="px-2 py-0.5 rounded bg-[#4a3800] border border-[#7a5c00] text-[#fcd34d] font-mono text-[10px] font-bold uppercase">Experimental</span></td>
+                                <td class="py-3.5 px-5 text-zinc-400">Verify debug symbols manually</td>
+                            </tr>
+                            <tr class="hover:bg-hover">
+                                <td class="py-3.5 px-5 font-mono font-bold text-white">Stock OFW / HFW (No HEN)</td>
+                                <td class="py-3.5 px-5 font-mono text-zinc-300">All</td>
+                                <td class="py-3.5 px-5"><span class="px-2 py-0.5 rounded bg-[#450a0a] border border-[#7f1d1d] text-[#fca5a5] font-mono text-[10px] font-bold uppercase">Unsupported</span></td>
+                                <td class="py-3.5 px-5 text-zinc-400">Unsigned PKG execution unavailable</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="rounded-[6px] bg-panel border border-borderDark p-6 sm:p-8 space-y-5">
+                <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-white border-b border-borderDark pb-3">
+                    <i class="fa-solid fa-clock-rotate-left text-accent mr-2"></i> Release Notes
+                </h3>
+                <div class="border-l-2 border-accent pl-4">
+                    <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+                        <span class="font-extrabold text-white">v2.4.1</span>
+                        <span class="text-muted">• 2026-12-18</span>
+                    </div>
+                    <ul class="mt-2 space-y-1 text-sm text-zinc-300 list-disc list-inside">
+                        <li>Added pre-flight header checks before writing loader profiles.</li>
+                        <li>Improved USB FAT32 package discovery on multi-partition drives.</li>
+                    </ul>
+                </div>
+                <div class="border-l-2 border-borderDark pl-4">
+                    <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+                        <span class="font-bold text-zinc-200">v2.3.0</span>
+                        <span class="text-muted">• 2026-10-04</span>
+                    </div>
+                    <ul class="mt-2 space-y-1 text-sm text-zinc-400 list-disc list-inside">
+                        <li>Introduced automatic backup of existing configuration files prior to overwrite.</li>
+                        <li>Reduced installer footprint from 19.2 MB to 14.8 MB.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: FAQ -->
+        <section id="section-faq" class="doc-section space-y-3">
+            <div class="faq-item rounded-[6px] bg-panel border border-borderDark overflow-hidden">
+                <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-mono text-sm font-bold text-white hover:bg-hover transition">
+                    <span>Why does my browser or antivirus flag the download?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron text-muted transition-transform duration-200"></i>
+                </button>
+                <div class="faq-answer">
+                    <div class="px-6 pb-5 text-sm text-zinc-400 border-t border-borderDark pt-3">
+                        Homebrew packages and unsigned console utilities frequently trigger generic heuristics because they are not signed by a commercial certificate authority. Always verify the SHA-256 checksum before proceeding.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item rounded-[6px] bg-panel border border-borderDark overflow-hidden">
+                <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-mono text-sm font-bold text-white hover:bg-hover transition">
+                    <span>Do I need to uninstall older loader versions first?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron text-muted transition-transform duration-200"></i>
+                </button>
+                <div class="faq-answer">
+                    <div class="px-6 pb-5 text-sm text-zinc-400 border-t border-borderDark pt-3">
+                        No. Version 2.4.1 backs up existing configuration entries automatically, though removing stale third-party plugins from <code class="font-mono text-zinc-200">/dev_hdd0/tmp/</code> is recommended if you experience conflicts.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item rounded-[6px] bg-panel border border-borderDark overflow-hidden">
+                <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-mono text-sm font-bold text-white hover:bg-hover transition">
+                    <span>How do I revert changes if a module fails to load?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron text-muted transition-transform duration-200"></i>
+                </button>
+                <div class="faq-answer">
+                    <div class="px-6 pb-5 text-sm text-zinc-400 border-t border-borderDark pt-3">
+                        Boot with safe mode / disabled plugins via your CFW recovery menu or FTP, restore the generated <code class="font-mono text-zinc-200">.bak</code> config file, and remove the offending SPRX entry.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-12 pt-6 border-t border-borderDark text-center text-xs font-mono text-muted">
+            SPRX Loader Installer Portal • Static Documentation &amp; Release Distribution
+        </footer>
+    </div>
+
+    <!-- Download Confirmation Modal -->
+    <div id="downloadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="w-full max-w-md rounded-[6px] bg-panel border border-borderDark border-t-4 border-t-accent p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <h3 id="modalTitle" class="font-mono text-base font-extrabold uppercase tracking-wider text-white">
+                        <i class="fa-solid fa-download text-accent mr-2"></i> Preparing Download
+                    </h3>
+                    <p class="text-xs font-mono text-muted mt-1">SPRX_Loader_Installer_v2.4.1.zip (14.8 MB)</p>
+                </div>
+                <button type="button" onclick="closeDownloadModal()" class="text-muted hover:text-white p-1" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="rounded-[6px] bg-[#0a0a0a] border border-borderDark p-3.5 mb-5 text-xs font-mono">
+                <div class="text-muted uppercase tracking-wider mb-1">Expected SHA-256</div>
+                <div class="text-zinc-200 break-all">9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="startManifestDownload()" class="btn-primary flex-1 py-3 px-4 rounded-[6px] font-mono text-xs font-extrabold uppercase tracking-wider">
+                    <i class="fa-solid fa-check mr-1.5"></i> Save Release Manifest
+                </button>
+                <button type="button" onclick="copyChecksum()" class="btn-secondary py-3 px-4 rounded-[6px] font-mono text-xs font-bold uppercase tracking-wider">
+                    Copy Hash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" role="status" aria-live="polite">
+        <i class="fa-solid fa-bell text-accent"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <script>
+        let toastTimer = null;
+
+        /**
+         * Displays a non-blocking toast notification at the bottom of the viewport.
+         */
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = message;
+            toast.className = `show ${type}`;
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.className = toast.className.replace('show', '').trim();
+            }, 3400);
+        }
+
+        /**
+         * Switches active documentation tab and updates button states.
+         */
+        function switchSection(sectionKey, btnElement) {
+            document.querySelectorAll('.doc-section').forEach((sec) => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach((btn) => btn.classList.remove('active'));
+
+            const target = document.getElementById(`section-${sectionKey}`);
+            if (target) target.classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+        }
+
+        /**
+         * Copies text to clipboard using execCommand fallback for sandboxed iframes.
+         */
+        function copyToClipboard(text, successMessage) {
+            try {
+                const helper = document.createElement('textarea');
+                helper.value = text;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.opacity = '0';
+                document.body.appendChild(helper);
+                helper.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(helper);
+
+                if (ok) {
+                    showToast(successMessage, 'success');
+                } else {
+                    showToast('Copy failed. Select the text manually.', 'error');
+                }
+            } catch (err) {
+                showToast('Clipboard access unavailable in this context.', 'error');
+            }
+        }
+
+        function copyChecksum() {
+            const hashEl = document.getElementById('sha256Value');
+            if (!hashEl) return;
+            copyToClipboard(hashEl.textContent.trim(), 'SHA-256 checksum copied to clipboard.');
+        }
+
+        function copySnippet(text, label) {
+            copyToClipboard(text, `${label}.`);
+        }
+
+        function toggleFaq(buttonEl) {
+            const item = buttonEl.closest('.faq-item');
+            if (item) item.classList.toggle('open');
+        }
+
+        function openDownloadModal() {
+            const modal = document.getElementById('downloadModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            showToast('Release manifest ready for download.', 'info');
+        }
+
+        function closeDownloadModal() {
+            const modal = document.getElementById('downloadModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * Generates a local verification/release manifest file so the download button
+         * produces real client-side feedback without requiring external binaries.
+         */
+        function startManifestDownload() {
+            try {
+                const manifest = [
+                    'SPRX Loader Installer Release Manifest',
+                    'Version: v2.4.1',
+                    'Release Date: 2026-12-18',
+                    'Archive: SPRX_Loader_Installer_v2.4.1.zip',
+                    'Size: 14.8 MB',
+                    'SHA-256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+                    'Target Path: USB:/SPRX_Loader_Installer_v2.4.1.pkg'
+                ].join('\n');
+
+                const blob = new Blob([manifest], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'SPRX_Loader_Installer_v2.4.1_MANIFEST.txt';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                closeDownloadModal();
+                showToast('Downloaded SPRX_Loader_Installer_v2.4.1_MANIFEST.txt', 'success');
+            } catch (err) {
+                showToast('Unable to initiate download in this browser.', 'error');
+            }
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeDownloadModal();
+        });
+    </script>
+</body>
+</html>
